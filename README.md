@@ -1,6 +1,7 @@
 # Scroundle
 
-An offline, single-player Scoundrel card-game prototype.
+An offline, single-player Scoundrel card-game prototype based on the
+[official Scoundrel rules (PDF)](http://stfj.net/art/2011/Scoundrel.pdf).
 
 ## Run
 
