@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111313">
+  <title>Scroundle — The Dungeon</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Georgia, "Times New Roman", serif;
+      background: #111313;
+      color: #eee9dc;
+      font-synthesis: none;
+      --muted: #9c9b8e;
+      --line: #383b36;
+      --gold: #c6a56a;
+      --red: #a64e43;
+      --panel: #191c1b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 42%, #26251f 0, #191b19 38%, #111313 78%);
+    }
+
+    button { font: inherit; }
+
+    .app {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      display: grid;
+      grid-template-rows: 68px minmax(0, 1fr) 42px;
+      padding: 0 34px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      letter-spacing: .16em;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .brand-mark { color: var(--gold); }
+    .brand-subtitle {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .top-actions { display: flex; gap: 10px; }
+
+    .quiet-button {
+      min-height: 36px;
+      padding: 0 14px;
+      border: 1px solid #44463f;
+      border-radius: 3px;
+      background: transparent;
+      color: #d7d2c6;
+      cursor: pointer;
+      font-family: Arial, sans-serif;
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      transition: border-color .15s, color .15s, background .15s;
+    }
+
+    .quiet-button:hover:not(:disabled) {
+      border-color: var(--gold);
+      color: #fff6df;
+    }
+
+    .quiet-button:disabled { opacity: .38; cursor: not-allowed; }
+
+    main {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(178px, 1fr) minmax(440px, 2.4fr) minmax(178px, 1fr);
+      align-items: center;
+      gap: clamp(18px, 4vw, 72px);
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 30px 0;
+    }
+
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-self: center;
+    }
+
+    .stat-card {
+      min-height: 91px;
+      padding: 17px 18px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      background: linear-gradient(145deg, #1d201e, #171918);
+    }
+
+    .eyebrow {
+      color: var(--muted);
+      font-family: Arial, sans-serif;
+      font-size: 10px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .stat-line {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-top: 9px;
+    }
+
+    .stat-value { font-size: 25px; }
+    .stat-caption { color: var(--muted); font-size: 12px; }
+    .health-value { color: #d5b17b; }
+    .health-track {
+      height: 3px;
+      margin-top: 10px;
+      overflow: hidden;
+      background: #393a32;
+    }
+
+    .health-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #82443b, #c69b61);
+      transition: width .25s ease;
+    }
+
+    .weapon-value { color: #d9d4c8; }
+    .weapon-note { margin-top: 5px; color: var(--muted); font-size: 11px; }
+
+    .deck-zone {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .deck-stack {
+      position: relative;
+      width: 64px;
+      height: 91px;
+      flex: 0 0 auto;
+      border: 1px solid #80704f;
+      border-radius: 4px;
+      background:
+        repeating-linear-gradient(45deg, transparent 0 5px, #34352e 5px 6px),
+        #222521;
+      box-shadow: 3px 3px 0 #111313, 5px 5px 0 #514936, 7px 7px 0 #111313, 9px 9px 0 #36352d;
+    }
+
+    .deck-stack::after {
+      content: "✦";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #b89a65;
+      font-size: 22px;
+      text-shadow: 0 0 14px #c6a56a66;
+    }
+
+    .deck-count {
+      color: #e7e0d1;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .deck-caption { margin-top: 6px; color: var(--muted); font-size: 11px; }
+
+    .play-area {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .room-label {
+      color: var(--gold);
+      font-family: Arial, sans-serif;
+      font-size: 10px;
+      letter-spacing: .23em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 10px 0 8px;
+      font-size: clamp(28px, 3.2vw, 43px);
+      font-weight: 400;
+      letter-spacing: .035em;
+    }
+
+    .instructions {
+      min-height: 18px;
+      margin: 0;
+      color: #aaa99d;
+      font-size: 13px;
+    }
+
+    .room {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      gap: clamp(10px, 1.6vw, 22px);
+      margin: clamp(24px, 4vh, 42px) 0 24px;
+      perspective: 900px;
+    }
+
+    .playing-card {
+      position: relative;
+      width: clamp(88px, 10.1vw, 138px);
+      aspect-ratio: 2.5 / 3.5;
+      flex: 0 1 138px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid #d5cdbb;
+      border-radius: 6px;
+      background: linear-gradient(145deg, #f4f0e5, #e6decb);
+      box-shadow: 0 12px 25px #0005, inset 0 0 0 3px #f4f0e577;
+      color: #242522;
+      cursor: pointer;
+      transform: translateY(0);
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+
+    .playing-card:hover:not(:disabled) {
+      z-index: 1;
+      transform: translateY(-9px);
+      box-shadow: 0 20px 34px #0008, 0 0 0 1px var(--gold);
+    }
+
+    .playing-card:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 4px;
+    }
+
+    .playing-card.red { color: #9f4038; }
+    .playing-card:disabled { cursor: default; opacity: .56; }
+    .card-corner {
+      position: absolute;
+      top: 9px;
+      left: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: Georgia, serif;
+      font-size: 17px;
+      line-height: .96;
+    }
+
+    .card-corner.bottom {
+      top: auto;
+      left: auto;
+      right: 10px;
+      bottom: 9px;
+      transform: rotate(180deg);
+    }
+
+    .card-rank { font-size: 17px; }
+    .card-suit { margin-top: 3px; font-size: 13px; }
+    .card-center {
+      font-size: clamp(31px, 4vw, 53px);
+      text-shadow: 0 1px 0 #fff8;
+    }
+
+    .card-type {
+      position: absolute;
+      right: 6px;
+      bottom: 7px;
+      left: 6px;
+      color: #4b4a43;
+      font-family: Arial, sans-serif;
+      font-size: 8px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .room-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .run-button { border-color: #51433c; color: #d7b8a8; }
+    .run-button:hover:not(:disabled) { border-color: var(--red); }
+
+    .room-progress {
+      color: #76766d;
+      font-family: Arial, sans-serif;
+      font-size: 10px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--line);
+      color: #77786f;
+      font-family: Arial, sans-serif;
+      font-size: 10px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .bottom-bar strong { color: #aaa99d; font-weight: 400; }
+    .toast {
+      position: fixed;
+      bottom: 62px;
+      left: 50%;
+      z-index: 5;
+      max-width: min(460px, calc(100vw - 32px));
+      padding: 12px 18px;
+      border: 1px solid #555044;
+      border-radius: 3px;
+      background: #20221f;
+      color: #e9e3d7;
+      font-size: 13px;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 8px);
+      transition: opacity .2s, transform .2s;
+    }
+
+    .toast.visible { opacity: 1; transform: translate(-50%, 0); }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #080909bb;
+      backdrop-filter: blur(5px);
+    }
+
+    .dialog {
+      position: relative;
+      width: min(400px, 100%);
+      padding: 30px;
+      border: 1px solid #555044;
+      border-radius: 4px;
+      background: linear-gradient(145deg, #222420, #171918);
+      box-shadow: 0 28px 80px #0009;
+      text-align: center;
+    }
+
+    .dialog-close {
+      position: absolute;
+      top: 8px;
+      right: 9px;
+      width: 34px;
+      height: 34px;
+      border: 0;
+      background: transparent;
+      color: #b8b5a9;
+      cursor: pointer;
+      font-family: Arial, sans-serif;
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .dialog-close:hover { color: #fff5df; }
+    .dialog h2 { margin: 0 0 10px; font-size: 28px; font-weight: 400; }
+    .dialog p { margin: 0 0 22px; color: #b8b5a9; font-size: 14px; line-height: 1.6; }
+    .dialog-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 9px; }
+    .primary-button { border-color: #8e744d; background: #6b5639; color: #fff5df; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 760px) {
+      body { overflow: auto; }
+      .app {
+        min-height: 100vh;
+        min-height: 100dvh;
+        height: auto;
+        grid-template-rows: 58px minmax(0, 1fr) 38px;
+        padding: 0 16px;
+      }
+
+      main {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto minmax(300px, 1fr);
+        align-items: start;
+        gap: 22px 14px;
+        padding: 22px 0;
+      }
+
+      .side-panel { gap: 8px; }
+      .stat-card { min-height: 74px; padding: 12px; }
+      .stat-value { font-size: 21px; }
+      .deck-zone { justify-content: flex-end; }
+      .deck-stack { width: 47px; height: 67px; }
+      .play-area { grid-column: 1 / -1; grid-row: 2; align-self: center; }
+      .room { gap: 8px; margin: 25px 0 21px; }
+      .playing-card { width: min(21vw, 122px); flex-basis: 21vw; border-radius: 5px; }
+      .card-corner { top: 6px; left: 7px; font-size: 13px; }
+      .card-rank { font-size: 14px; }
+      .card-suit { font-size: 11px; }
+      .card-corner.bottom { right: 7px; bottom: 6px; }
+      .card-type { font-size: 6px; }
+      h1 { font-size: 31px; }
+      .instructions { max-width: 330px; line-height: 1.5; }
+      .bottom-bar { font-size: 8px; }
+    }
+
+    @media (max-width: 390px) {
+      .brand-subtitle { display: none; }
+      .quiet-button { padding: 0 9px; font-size: 9px; }
+      .stat-card { padding: 10px; }
+      .room { gap: 5px; }
+      .playing-card { width: 22vw; flex-basis: 22vw; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">✦</span><span>SCROUNDLE</span><span class="brand-subtitle">A dungeon solitaire</span></div>
+      <div class="top-actions">
+        <button class="quiet-button" id="fullscreen-button" type="button">Full screen</button>
+        <button class="quiet-button" id="new-game-button" type="button">New run</button>
+      </div>
+    </header>
+
+    <main>
+      <aside class="side-panel" aria-label="Player status">
+        <section class="stat-card">
+          <div class="eyebrow">Health</div>
+          <div class="stat-line"><span class="stat-value health-value" id="health-value">20</span><span class="stat-caption">/ 20</span></div>
+          <div class="health-track" aria-hidden="true"><div class="health-fill" id="health-fill"></div></div>
+        </section>
+        <section class="stat-card">
+          <div class="eyebrow">Equipped weapon</div>
+          <div class="stat-line"><span class="stat-value weapon-value" id="weapon-value">None</span></div>
+          <div class="weapon-note" id="weapon-note">Bare hands</div>
+        </section>
+      </aside>
+
+      <section class="play-area" aria-label="Current room">
+        <div class="room-label" id="room-label">The dungeon · room 1</div>
+        <h1 id="room-title">A quiet threshold</h1>
+        <p class="instructions" id="instructions">Choose three cards to face. Leave one behind.</p>
+        <div class="room" id="room" aria-label="Room cards"></div>
+        <div class="room-actions">
+          <button class="quiet-button run-button" id="run-button" type="button">Flee this room</button>
+          <span class="room-progress" id="room-progress">0 of 3 faced</span>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-label="Dungeon deck">
+        <section class="stat-card">
+          <div class="eyebrow">Dungeon</div>
+          <div class="stat-line deck-zone">
+            <div class="deck-stack" aria-hidden="true"></div>
+            <div><div class="deck-count" id="deck-count">44</div><div class="deck-caption">cards remaining</div></div>
+          </div>
+        </section>
+        <section class="stat-card">
+          <div class="eyebrow">Room rule</div>
+          <div class="weapon-note" style="margin-top:11px">Face three cards, then carry the last one forward.</div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="bottom-bar">
+      <span>One deck. No way out but through.</span>
+      <span><strong>Offline · No account required</strong></span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="overlay hidden" id="overlay" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+    <div class="dialog">
+      <button class="dialog-close hidden" id="dialog-close" type="button" aria-label="Back out of attack">×</button>
+      <div class="eyebrow" id="dialog-eyebrow">The dungeon</div>
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-message"></p>
+      <div class="dialog-actions" id="dialog-actions"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const SUITS = {
+        spades: { symbol: "♠", color: "black", type: "Monster" },
+        clubs: { symbol: "♣", color: "black", type: "Monster" },
+        diamonds: { symbol: "♦", color: "red", type: "Weapon" },
+        hearts: { symbol: "♥", color: "red", type: "Potion" }
+      };
+      const RANKS = { 11: "J", 12: "Q", 13: "K", 14: "A" };
+      const roomElement = document.getElementById("room");
+      const healthElement = document.getElementById("health-value");
+      const healthFillElement = document.getElementById("health-fill");
+      const weaponElement = document.getElementById("weapon-value");
+      const weaponNoteElement = document.getElementById("weapon-note");
+      const deckCountElement = document.getElementById("deck-count");
+      const roomLabelElement = document.getElementById("room-label");
+      const roomTitleElement = document.getElementById("room-title");
+      const instructionsElement = document.getElementById("instructions");
+      const progressElement = document.getElementById("room-progress");
+      const runButton = document.getElementById("run-button");
+      const toastElement = document.getElementById("toast");
+      const overlayElement = document.getElementById("overlay");
+      const dialogCloseElement = document.getElementById("dialog-close");
+      let state;
+      let toastTimer;
+
+      function makeDeck() {
+        const deck = [];
+        for (const suit of ["spades", "clubs"]) {
+          for (let value = 2; value <= 14; value++) deck.push({ suit, value });
+        }
+        for (const suit of ["diamonds", "hearts"]) {
+          for (let value = 2; value <= 10; value++) deck.push({ suit, value });
+        }
+        for (let i = deck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+        return deck;
+      }
+
+      function rankName(value) {
+        return RANKS[value] || String(value);
+      }
+
+      function newGame() {
+        state = {
+          deck: makeDeck(),
+          room: [],
+          health: 20,
+          weapon: null,
+          lastWeaponMonster: null,
+          roomNumber: 1,
+          facedThisRoom: 0,
+          requiredThisRoom: 3,
+          potionUsed: false,
+          fledLastRoom: false,
+          ended: false
+        };
+        drawIntoRoom(4);
+        state.requiredThisRoom = Math.min(3, state.room.length);
+        render();
+        closeDialog();
+        showToast("The dungeon awaits.");
+      }
+
+      function drawIntoRoom(count) {
+        for (let i = 0; i < count && state.deck.length > 0; i++) {
+          state.room.push(state.deck.pop());
+        }
+      }
+
+      function cardsToFace() {
+        return state.requiredThisRoom;
+      }
+
+      function render() {
+        healthElement.textContent = String(state.health);
+        healthFillElement.style.width = `${Math.max(0, state.health / 20 * 100)}%`;
+        weaponElement.textContent = state.weapon ? `${rankName(state.weapon.value)} ${SUITS.diamonds.symbol}` : "None";
+        weaponNoteElement.textContent = state.weapon
+          ? state.lastWeaponMonster === null
+            ? "Ready for any monster"
+            : `Next target ≤ ${state.lastWeaponMonster}`
+          : "Bare hands";
+        deckCountElement.textContent = String(state.deck.length);
+        roomLabelElement.textContent = `The dungeon · room ${state.roomNumber}`;
+        const remaining = cardsToFace() - state.facedThisRoom;
+        roomTitleElement.textContent = state.room.length ? "The next chamber" : "The dungeon is clear";
+        instructionsElement.textContent = remaining > 1
+          ? `Choose ${remaining} cards to face. Leave one behind.`
+          : remaining === 1
+            ? "Choose your last card to face."
+            : "This room is cleared.";
+        progressElement.textContent = `${state.facedThisRoom} of ${cardsToFace()} faced`;
+        runButton.disabled = state.ended || state.fledLastRoom || state.room.length !== 4;
+        runButton.textContent = state.fledLastRoom ? "Cannot flee twice" : "Flee this room";
+        roomElement.replaceChildren(...state.room.map((card, index) => makeCardButton(card, index)));
+      }
+
+      function makeCardButton(card, index) {
+        const suit = SUITS[card.suit];
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `playing-card ${suit.color === "red" ? "red" : ""}`;
+        button.setAttribute("aria-label", `${rankName(card.value)} of ${card.suit}, ${suit.type.toLowerCase()}`);
+        button.disabled = state.ended;
+        const rank = rankName(card.value);
+        button.innerHTML = `
+          <span class="card-corner"><span class="card-rank">${rank}</span><span class="card-suit">${suit.symbol}</span></span>
+          <span class="card-center" aria-hidden="true">${suit.symbol}</span>
+          <span class="card-type">${suit.type}</span>
+          <span class="card-corner bottom" aria-hidden="true"><span class="card-rank">${rank}</span><span class="card-suit">${suit.symbol}</span></span>`;
+        button.addEventListener("click", () => selectCard(index));
+        return button;
+      }
+
+      function selectCard(index) {
+        if (state.ended) return;
+        const card = state.room[index];
+        if (!card) return;
+        if (card.suit === "spades" || card.suit === "clubs") {
+          chooseCombat(card, index);
+        } else {
+          resolveCard(index, card.suit === "diamonds" ? "equip" : "potion");
+        }
+      }
+
+      function chooseCombat(card, index) {
+        const hasWeapon = state.weapon !== null;
+        const eligible = hasWeapon && (state.lastWeaponMonster === null || card.value <= state.lastWeaponMonster);
+        const damageWithWeapon = eligible ? Math.max(0, card.value - state.weapon.value) : null;
+        const actions = [];
+        actions.push(makeDialogButton(`Fight barehanded · ${card.value} damage`, () => {
+          closeDialog();
+          resolveCard(index, "fists");
+        }, false));
+        if (eligible) {
+          actions.push(makeDialogButton(`Use weapon · ${damageWithWeapon} damage`, () => {
+            closeDialog();
+            resolveCard(index, "weapon");
+          }, true));
+        }
+        showDialog("A monster blocks the way", `${rankName(card.value)} ${SUITS[card.suit].symbol} · value ${card.value}${hasWeapon && !eligible ? `. Your weapon can only face a monster at or below ${state.lastWeaponMonster}.` : ""}`, actions, "The dungeon", closeDialog);
+      }
+
+      function makeDialogButton(label, callback, primary) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `quiet-button${primary ? " primary-button" : ""}`;
+        button.textContent = label;
+        button.addEventListener("click", callback);
+        return button;
+      }
+
+      function resolveCard(index, method) {
+        const [card] = state.room.splice(index, 1);
+        const suit = SUITS[card.suit];
+        let message = "";
+        if (method === "equip") {
+          const replaced = state.weapon;
+          state.weapon = card;
+          state.lastWeaponMonster = null;
+          message = replaced
+            ? `Equipped a ${card.value} weapon. Your old weapon is discarded.`
+            : `Equipped a ${card.value} weapon.`;
+        } else if (method === "potion") {
+          if (state.potionUsed) {
+            message = "You have already used a potion this room. This one has no effect.";
+          } else {
+            const healed = Math.min(card.value, 20 - state.health);
+            state.health += healed;
+            state.potionUsed = true;
+            message = healed > 0 ? `The potion restores ${healed} health.` : "You are already at full health.";
+          }
+        } else if (method === "weapon") {
+          const damage = Math.max(0, card.value - state.weapon.value);
+          state.health -= damage;
+          state.lastWeaponMonster = card.value;
+          message = damage > 0
+            ? `Your weapon defeats the monster. You lose ${damage} health.`
+            : "Your weapon defeats the monster without hurting you.";
+        } else if (method === "fists") {
+          state.health -= card.value;
+          message = `You defeat the monster barehanded, losing ${card.value} health.`;
+        }
+        state.facedThisRoom++;
+        state.fledLastRoom = false;
+        if (state.health <= 0) {
+          finishGame(false, message);
+          return;
+        }
+        if (state.facedThisRoom >= cardsToFace()) {
+          advanceRoom();
+        } else {
+          render();
+          showToast(message);
+        }
+      }
+
+      function advanceRoom() {
+        if (state.deck.length === 0 && state.room.length === 0) {
+          finishGame(true);
+          return;
+        }
+        state.roomNumber++;
+        state.facedThisRoom = 0;
+        state.potionUsed = false;
+        drawIntoRoom(3);
+        if (state.room.length === 0) {
+          finishGame(true);
+          return;
+        }
+        state.requiredThisRoom = Math.min(3, state.room.length);
+        render();
+        showToast("The room shifts. Something stirs ahead.");
+      }
+
+      function fleeRoom() {
+        if (state.ended || state.fledLastRoom || state.room.length !== 4) return;
+        state.deck.unshift(...state.room);
+        state.room = [];
+        state.facedThisRoom = 0;
+        state.potionUsed = false;
+        state.fledLastRoom = true;
+        drawIntoRoom(4);
+        state.requiredThisRoom = Math.min(3, state.room.length);
+        state.roomNumber++;
+        render();
+        showToast("You retreat. The room returns to the bottom of the dungeon.");
+      }
+
+      function remainingMonsterValue() {
+        const cards = state.deck.concat(state.room);
+        return cards.reduce((sum, card) => sum + (card.suit === "spades" || card.suit === "clubs" ? card.value : 0), 0);
+      }
+
+      function finishGame(won, lastMessage) {
+        state.ended = true;
+        render();
+        const score = won ? state.health : -remainingMonsterValue();
+        const title = won ? "Dungeon cleared" : "You have fallen";
+        const message = won
+          ? `You survived the dungeon with ${state.health} health. Your score is ${score}.`
+          : `${lastMessage ? `${lastMessage} ` : ""}Your score is ${score}, the negative value of the monsters left in the dungeon.`;
+        showDialog(title, message, [
+          makeDialogButton("Begin another run", newGame, true)
+        ], "Run complete");
+      }
+
+      function showDialog(title, message, buttons, eyebrow = "The dungeon", onClose = null) {
+        document.getElementById("dialog-eyebrow").textContent = eyebrow;
+        document.getElementById("dialog-title").textContent = title;
+        document.getElementById("dialog-message").textContent = message;
+        dialogCloseElement.classList.toggle("hidden", onClose === null);
+        dialogCloseElement.onclick = onClose;
+        const actions = document.getElementById("dialog-actions");
+        actions.replaceChildren(...buttons);
+        overlayElement.classList.remove("hidden");
+      }
+
+      function closeDialog() {
+        overlayElement.classList.add("hidden");
+        dialogCloseElement.classList.add("hidden");
+        dialogCloseElement.onclick = null;
+      }
+
+      function showToast(message) {
+        toastElement.textContent = message;
+        toastElement.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastElement.classList.remove("visible"), 1900);
+      }
+
+      document.getElementById("new-game-button").addEventListener("click", () => {
+        showDialog("Start a new run?", "Your current dungeon run will be lost.", [
+          makeDialogButton("Keep playing", closeDialog, false),
+          makeDialogButton("Start over", newGame, true)
+        ]);
+      });
+
+      runButton.addEventListener("click", fleeRoom);
+
+      document.getElementById("fullscreen-button").addEventListener("click", async (event) => {
+        try {
+          if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+          } else {
+            await document.exitFullscreen();
+          }
+        } catch (error) {
+          showToast("Full screen is unavailable in this browser.");
+        }
+      });
+
+      document.addEventListener("fullscreenchange", () => {
+        document.getElementById("fullscreen-button").textContent = document.fullscreenElement ? "Exit full screen" : "Full screen";
+      });
+
+      newGame();
+    })();
+  </script>
+</body>
+</html>
