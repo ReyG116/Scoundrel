@@ -198,19 +198,21 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
+      align-self: stretch;
+      justify-content: flex-start;
     }
 
     .room-label {
       color: var(--gold);
       font-family: Arial, sans-serif;
-      font-size: 10px;
+      font-size: 13px;
       letter-spacing: .23em;
       text-transform: uppercase;
     }
 
     h1 {
       margin: 10px 0 8px;
-      font-size: clamp(28px, 3.2vw, 43px);
+      font-size: clamp(36px, 4vw, 52px);
       font-weight: 400;
       letter-spacing: .035em;
     }
@@ -281,6 +283,17 @@
       right: 10px;
       bottom: 9px;
       transform: rotate(180deg);
+    }
+
+    .card-damage {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      color: #615b4f;
+      font-family: Arial, sans-serif;
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: .02em;
     }
 
     .card-rank { font-size: 17px; }
@@ -421,7 +434,7 @@
       .stat-value { font-size: 21px; }
       .deck-zone { justify-content: flex-end; }
       .deck-stack { width: 47px; height: 67px; }
-      .play-area { grid-column: 1 / -1; grid-row: 2; align-self: center; }
+      .play-area { grid-column: 1 / -1; grid-row: 2; align-self: stretch; }
       .room { gap: 8px; margin: 25px 0 21px; }
       .playing-card { width: min(21vw, 122px); flex-basis: 21vw; border-radius: 5px; }
       .card-corner { top: 6px; left: 7px; font-size: 13px; }
@@ -429,14 +442,18 @@
       .card-suit { font-size: 11px; }
       .card-corner.bottom { right: 7px; bottom: 6px; }
       .card-type { font-size: 6px; }
-      h1 { font-size: 31px; }
+      h1 { font-size: 38px; }
       .instructions { max-width: 330px; line-height: 1.5; }
       .bottom-bar { font-size: 8px; }
     }
 
     @media (max-width: 390px) {
       .brand-subtitle { display: none; }
-      .quiet-button { padding: 0 9px; font-size: 9px; }
+      .brand { gap: 7px; font-size: 11px; letter-spacing: .1em; }
+      .top-actions { gap: 5px; }
+      .quiet-button { padding: 0 6px; font-size: 8px; }
+      #fullscreen-button { width: 34px; padding: 0; font-size: 0; }
+      #fullscreen-button::before { content: "⛶"; font-size: 16px; }
       .stat-card { padding: 10px; }
       .room { gap: 5px; }
       .playing-card { width: 22vw; flex-basis: 22vw; }
@@ -448,7 +465,8 @@
     <header class="topbar">
       <div class="brand"><span class="brand-mark">✦</span><span>SCROUNDLE</span><span class="brand-subtitle">A dungeon solitaire</span></div>
       <div class="top-actions">
-        <button class="quiet-button" id="fullscreen-button" type="button">Full screen</button>
+        <button class="quiet-button" id="fullscreen-button" type="button" aria-label="Full screen" title="Full screen">Full screen</button>
+        <button class="quiet-button" id="settings-button" type="button">Settings</button>
         <button class="quiet-button" id="new-game-button" type="button">New run</button>
       </div>
     </header>
@@ -512,6 +530,7 @@
 
   <script>
     (() => {
+      const APP_VERSION = "0.2.0";
       const SUITS = {
         spades: { symbol: "♠", color: "black", type: "Monster" },
         clubs: { symbol: "♣", color: "black", type: "Monster" },
@@ -570,6 +589,7 @@
           ended: false
         };
         drawIntoRoom(4);
+        ensureSafeStartingRoom();
         state.requiredThisRoom = Math.min(3, state.room.length);
         render();
         closeDialog();
@@ -580,6 +600,20 @@
         for (let i = 0; i < count && state.deck.length > 0; i++) {
           state.room.push(state.deck.pop());
         }
+      }
+
+      function ensureSafeStartingRoom() {
+        const hasWeapon = state.room.some(card => card.suit === "diamonds");
+        const monsterDamage = state.room.reduce((total, card) => {
+          return total + (card.suit === "spades" || card.suit === "clubs" ? card.value : 0);
+        }, 0);
+        if (hasWeapon || monsterDamage <= 20) return;
+
+        const weaponIndex = state.deck.findIndex(card => card.suit === "diamonds");
+        if (weaponIndex === -1) return;
+        const displacedCard = state.room[0];
+        state.room[0] = state.deck[weaponIndex];
+        state.deck[weaponIndex] = displacedCard;
       }
 
       function cardsToFace() {
@@ -618,8 +652,12 @@
         button.setAttribute("aria-label", `${rankName(card.value)} of ${card.suit}, ${suit.type.toLowerCase()}`);
         button.disabled = state.ended;
         const rank = rankName(card.value);
+        const damageLabel = (card.suit === "spades" || card.suit === "clubs") && card.value >= 11
+          ? `<span class="card-damage">${card.value} dmg</span>`
+          : "";
         button.innerHTML = `
           <span class="card-corner"><span class="card-rank">${rank}</span><span class="card-suit">${suit.symbol}</span></span>
+          ${damageLabel}
           <span class="card-center" aria-hidden="true">${suit.symbol}</span>
           <span class="card-type">${suit.type}</span>
           <span class="card-corner bottom" aria-hidden="true"><span class="card-rank">${rank}</span><span class="card-suit">${suit.symbol}</span></span>`;
@@ -653,7 +691,7 @@
             resolveCard(index, "weapon");
           }, true));
         }
-        showDialog("A monster blocks the way", `${rankName(card.value)} ${SUITS[card.suit].symbol} · value ${card.value}${hasWeapon && !eligible ? `. Your weapon can only face a monster at or below ${state.lastWeaponMonster}.` : ""}`, actions, "The dungeon", closeDialog);
+        showDialog("A monster blocks the way", `${rankName(card.value)} ${SUITS[card.suit].symbol} · value ${card.value}${hasWeapon && !eligible ? `. Your weapon can only face a monster at or below ${state.lastWeaponMonster}.` : ""}`, actions, "The dungeon", closeDialog, "Back out of attack");
       }
 
       function makeDialogButton(label, callback, primary) {
@@ -760,11 +798,12 @@
         ], "Run complete");
       }
 
-      function showDialog(title, message, buttons, eyebrow = "The dungeon", onClose = null) {
+      function showDialog(title, message, buttons, eyebrow = "The dungeon", onClose = null, closeLabel = "Close dialog") {
         document.getElementById("dialog-eyebrow").textContent = eyebrow;
         document.getElementById("dialog-title").textContent = title;
         document.getElementById("dialog-message").textContent = message;
         dialogCloseElement.classList.toggle("hidden", onClose === null);
+        if (onClose !== null) dialogCloseElement.setAttribute("aria-label", closeLabel);
         dialogCloseElement.onclick = onClose;
         const actions = document.getElementById("dialog-actions");
         actions.replaceChildren(...buttons);
@@ -791,6 +830,10 @@
         ]);
       });
 
+      document.getElementById("settings-button").addEventListener("click", () => {
+        showDialog("Settings", `Version ${APP_VERSION}`, [], "Scroundle", closeDialog, "Close settings");
+      });
+
       runButton.addEventListener("click", fleeRoom);
 
       document.getElementById("fullscreen-button").addEventListener("click", async (event) => {
@@ -806,7 +849,11 @@
       });
 
       document.addEventListener("fullscreenchange", () => {
-        document.getElementById("fullscreen-button").textContent = document.fullscreenElement ? "Exit full screen" : "Full screen";
+        const fullscreenButton = document.getElementById("fullscreen-button");
+        const label = document.fullscreenElement ? "Exit full screen" : "Full screen";
+        fullscreenButton.textContent = label;
+        fullscreenButton.setAttribute("aria-label", label);
+        fullscreenButton.title = label;
       });
 
       newGame();
