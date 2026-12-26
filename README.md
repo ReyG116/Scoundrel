@@ -1,7 +1,8 @@
 # Scroundle
 
-> **Personal project:** Updates are made on my own schedule, and development
-> may slow down, pause, or stop at any time. There is no fixed release schedule.
+> **Personal project:** This project was developed with help from AI tools.
+> Updates are made on my own schedule, and development may slow down, pause, or
+> stop at any time. There is no fixed release schedule.
 
 ### One deck. One dungeon. Make every card count.
 
