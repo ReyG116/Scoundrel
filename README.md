@@ -34,7 +34,7 @@ browser—no account, server, or internet connection required.
 Open [`index.html`](index.html) in a modern browser. Choose a room card to
 resolve it. When you select a monster, pick your attack—or use the × button to
 back out and reconsider. Use **Full screen** for an immersive view. The
-**Settings** popup currently shows the app version (**0.2.1**).
+**Settings** popup currently shows the app version (**0.2.2**).
 
 ## Rules
 
