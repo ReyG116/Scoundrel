@@ -1,4 +1,4 @@
-# Scroundle
+# Scoundrel
 
 > **Personal project:** I work on this in my spare time and use AI tools to
 > help with development. Updates follow my own schedule, so they may be
@@ -6,15 +6,13 @@
 
 ### A small, offline Scoundrel game
 
-Scroundle is a browser game based on the solo card game Scoundrel. I made this so that I can play my favorite card game without a deck of cards. It uses a
+Scoundrel is a browser game based on the solo card game Scoundrel. I made this so that I can play my favorite card game without a deck of cards. It uses a
 standard deck to make a dungeon of monsters, weapons, and potions. Each room
 deals four cards. Choose three to resolve and leave one for the next room.
 Try to get through the deck without running out of health.
 
 It runs directly in your browser. You do not need an account, a server, or an
 internet connection.
-
-![Scroundle gameplay preview](assets/scroundle-preview.png)
 
 ## At a glance
 
@@ -38,8 +36,7 @@ version (**2.2.3**).
 
 ## Rules
 
-Scroundle is a solo dungeon crawl based on Scoundrel. Here are the rules used
-in this build.
+Scoundrel is a solo dungeon crawl.
 
 ### Goal and deck
 
