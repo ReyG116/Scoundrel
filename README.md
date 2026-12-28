@@ -53,10 +53,21 @@ app version.
 
 [Official Scoundrel rules (PDF)](https://stfj.net/art/2011/Scoundrel.pdf)
 
-### Deck
+These rules describe how to play the standalone card game and how this browser
+build implements it. The official rules above are the authoritative reference;
+the [Combat](#combat) section also notes a small ruleset difference in this
+build.
 
-Remove the jokers, the red face cards, and the red aces from a standard deck,
-then shuffle the remaining 44 cards:
+### Deck and setup
+
+Scoundrel uses 44 cards from a standard 52-card deck:
+
+- Remove all four jokers.
+- Remove the red aces.
+- Remove the Jacks, Queens, and Kings of hearts and diamonds.
+- Leave the 26 black monsters, 9 diamond weapons, and 9 heart potions.
+- Shuffle the 44 remaining cards and place them facedown as the dungeon deck.
+- Start with 20 health.
 
 | Card suit | Role | Value |
 | --- | --- | --- |
@@ -67,36 +78,70 @@ then shuffle the remaining 44 cards:
 For monsters, number cards use their printed value; Jack = 11, Queen = 12,
 King = 13, and Ace = 14.
 
-### Rooms
+### Entering rooms
 
-- Reveal four cards to begin a room.
-- Resolve three cards in any order.
-- Carry the unresolved card into the next room, which receives three new cards.
-- You may flee instead of resolving a room. Place all four cards on the bottom
-  of the dungeon deck, reveal a new room, and shuffle no cards. You cannot flee
-  from two rooms in a row.
+1. Reveal the top four cards of the dungeon deck to form a room.
+2. Resolve three of the four cards, in any order.
+3. Leave the fourth card in the room.
+4. Add three new cards to the remaining card for the next room.
 
-When the dungeon deck is empty, continue resolving the remaining room cards
-until none remain.
+This means a room may contain four cards at the start, but the next room is
+formed from the carried card plus three newly revealed cards. Continue this
+pattern until the dungeon deck is empty.
 
-The opening room is protected: it always contains a weapon, or the total value
-of its monsters is no more than 20.
+If fewer than three cards remain when a room is resolved, face the remaining
+cards until the room is empty. When the deck and room contain no cards, the
+dungeon is cleared.
+
+The opening room is protected so a new run is not immediately unwinnable:
+it will contain a weapon, or the combined damage of its monsters will be no
+greater than the starting 20 health.
+
+### Fleeing
+
+Instead of resolving a room, you may flee when all four cards are still in the
+room:
+
+- Return all four cards to the bottom of the dungeon deck without shuffling
+  them.
+- Reveal a completely new room of four cards.
+- Reset the potion limit for the new room.
+- You cannot flee from two rooms in a row.
+
+Fleeing is a tactical retreat, not a way to remove cards permanently. The cards
+you leave behind remain in the dungeon and may appear again.
 
 ### Combat
 
-- **Barehanded:** Lose health equal to the monster's full value.
-- **Weapon:** Lose `max(0, monster value - weapon value)` health.
-- Equipping a weapon replaces the previous one.
-- A weapon's first attack can target any monster.
-- Afterward, it can only attack monsters at or below the value of the last
-  monster it defeated.
-- Monsters outside the weapon limit may still be fought barehanded.
+Black cards are monsters. Spades and clubs have values from 2 to 14:
+
+- **Fight barehanded:** Defeat the monster and lose health equal to its full
+  value.
+- **Use a weapon:** Defeat the monster and lose
+  `max(0, monster value - weapon value)` health.
+
+Red diamonds are weapons. Equipping a diamond card replaces the currently
+equipped weapon; the old weapon is discarded. Diamond values range from 2 to 10.
+
+When a weapon is new or has not defeated a monster yet, its next attack may
+target any monster. After each successful weapon attack, the weapon's next
+monster must be equal to or lower than the last monster defeated.
+
+**Browser-build variant:** This implementation uses an inclusive limit:
+`monster value <= last monster value`. The official rules use the same general
+descending-weapon idea but describe a stricter limit after a monster is defeated.
+If a monster is outside your weapon's allowed range, you may still fight it
+barehanded.
 
 ### Potions
 
-Potions restore health up to the 20-point maximum. Only one potion can heal you
-per room; additional potions resolved in that same room are discarded without
-healing.
+Hearts are potions with values from 2 to 10. Resolving a potion restores health
+by its value, up to the maximum of 20. Healing cannot push health above 20.
+
+You may benefit from only one potion per room. The first potion encountered and
+resolved in that room may heal you. Any additional potion resolved in the same
+room is discarded without restoring health. The potion limit resets when the
+room advances or after fleeing.
 
 ### Winning and losing
 
