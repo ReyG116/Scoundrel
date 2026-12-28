@@ -4,157 +4,108 @@
 > Updates and maintenance may be irregular.
 
 An offline browser version of the solo dungeon-crawl card game **Scoundrel**.
-Play directly from a local HTML file without an account, server, build step, or
-internet connection.
+It runs directly from `index.html` with no account, server, build step,
+dependencies, or internet connection.
 
 ![Scoundrel gameplay preview](assets/scroundle-preview.png)
 
 ## Overview
 
-Scoundrel turns a standard 44-card deck into a dungeon of monsters, weapons,
-and potions:
+Build a 44-card dungeon from a standard deck, then survive its monsters while
+using weapons and potions.
 
-- **Monsters:** Spades and clubs
-- **Weapons:** Diamonds
-- **Potions:** Hearts
-- **Starting health:** 20
-- **Room size:** Four cards
-- **Cards resolved per room:** Three
-
-Your goal is to survive the dungeon and finish with as much health as possible.
-Your remaining health is your score.
-
-## Features
-
-- Fully offline play
-- 44-card dungeon deck
-- Barehanded and weapon-based combat
-- Health and potion limits
-- Room fleeing
-- Opening-room protection
-- Full-screen mode
-- Responsive desktop and mobile interface
-- No accounts, server, dependencies, or build process
+- Start with 20 health.
+- Face four cards in each room.
+- Resolve three cards and carry one into the next room.
+- Each run ends by clearing the dungeon or reaching zero health.
+- Remaining health is the winning score.
 
 ## Play
 
-Open [`index.html`](index.html) in a modern browser.
+Open [`index.html`](index.html) in a modern browser, then:
 
-1. Reveal four cards to form a room.
-2. Choose three cards to resolve.
-3. Leave the fourth card to carry into the next room.
-4. Defeat monsters, equip weapons, or use potions to survive.
-5. Clear the dungeon while your health remains above zero.
+1. Choose a card in the room.
+2. Fight monsters barehanded or with an eligible weapon.
+3. Equip diamonds or use hearts to restore health.
+4. Resolve three cards to advance to the next room.
+5. Repeat until the dungeon is cleared or your health reaches zero.
 
 Use **Full screen** to fill the browser window. Open **Settings** to view the
-app version.
+app version, or start again after a run ends.
 
 ## Rules
 
 [Official Scoundrel rules (PDF)](https://stfj.net/art/2011/Scoundrel.pdf)
 
-These rules describe how to play the standalone card game and how this browser
-build implements it. The official rules above are the authoritative reference;
-the [Combat](#combat) section also notes a small ruleset difference in this
-build.
+### Deck
 
-### Deck and setup
+Remove the jokers, red aces, and red Jacks, Queens, and Kings from a standard
+deck. Shuffle the remaining 44 cards:
 
-Scoundrel uses 44 cards from a standard 52-card deck:
-
-- Remove all four jokers.
-- Remove the red aces.
-- Remove the Jacks, Queens, and Kings of hearts and diamonds.
-- Leave the 26 black monsters, 9 diamond weapons, and 9 heart potions.
-- Shuffle the 44 remaining cards and place them facedown as the dungeon deck.
-- Start with 20 health.
-
-| Card suit | Role | Value |
+| Suit | Card type | Value |
 | --- | --- | --- |
 | Spades and clubs | Monsters | 2–14 |
 | Diamonds | Weapons | 2–10 |
 | Hearts | Potions | 2–10 |
 
-For monsters, number cards use their printed value; Jack = 11, Queen = 12,
-King = 13, and Ace = 14.
+For monsters, Jack = 11, Queen = 12, King = 13, and Ace = 14. Number cards use
+their printed values.
 
-### Entering rooms
+### Rooms
 
-1. Reveal the top four cards of the dungeon deck to form a room.
-2. Resolve three of the four cards, in any order.
-3. Leave the fourth card in the room.
-4. Add three new cards to the remaining card for the next room.
+Reveal four cards to make a room. Resolve three cards in any order, then carry
+the unresolved card into the next room, where three more cards are added.
 
-This means a room may contain four cards at the start, but the next room is
-formed from the carried card plus three newly revealed cards. Continue this
-pattern until the dungeon deck is empty.
-
-If fewer than three cards remain when a room is resolved, face the remaining
-cards until the room is empty. When the deck and room contain no cards, the
-dungeon is cleared.
-
-The opening room is protected so a new run is not immediately unwinnable:
-it will contain a weapon, or the combined damage of its monsters will be no
-greater than the starting 20 health.
+Continue until the dungeon deck is empty. Resolve the remaining cards in the
+final room to clear the dungeon. The opening room is protected: it either
+contains a weapon or has no more than 20 combined monster damage.
 
 ### Fleeing
 
-Instead of resolving a room, you may flee when all four cards are still in the
-room:
+You may flee before resolving any card in a four-card room:
 
-- Return all four cards to the bottom of the dungeon deck without shuffling
-  them.
-- Reveal a completely new room of four cards.
+- Put all four cards at the bottom of the dungeon deck.
+- Reveal a new room of four cards.
 - Reset the potion limit for the new room.
-- You cannot flee from two rooms in a row.
+- Do not flee from two rooms in a row.
 
-Fleeing is a tactical retreat, not a way to remove cards permanently. The cards
-you leave behind remain in the dungeon and may appear again.
+### Monsters
 
-### Combat
+Spades and clubs are monsters. Resolve a monster by choosing one of two combat
+methods:
 
-Black cards are monsters. Spades and clubs have values from 2 to 14:
+- **Barehanded:** Lose health equal to the monster's value.
+- **With a weapon:** Lose `max(0, monster value - weapon value)` health.
 
-- **Fight barehanded:** Defeat the monster and lose health equal to its full
-  value.
-- **Use a weapon:** Defeat the monster and lose
-  `max(0, monster value - weapon value)` health.
+If health reaches zero or less, the run ends immediately.
 
-Red diamonds are weapons. Equipping a diamond card replaces the currently
-equipped weapon; the old weapon is discarded. Diamond values range from 2 to 10.
+### Weapons
 
-When a weapon is new or has not defeated a monster yet, its next attack may
-target any monster. After each successful weapon attack, the weapon's next
-monster must be equal to or lower than the last monster defeated.
+Diamonds are weapons. Equipping a weapon replaces the previous weapon.
 
-**Browser-build variant:** This implementation uses an inclusive limit:
-`monster value <= last monster value`. The official rules use the same general
-descending-weapon idea but describe a stricter limit after a monster is defeated.
-If a monster is outside your weapon's allowed range, you may still fight it
-barehanded.
+A newly equipped weapon can attack any monster. After an attack, the weapon may
+only be used against monsters with a value at or below the last monster it
+defeated. The browser build applies this limit inclusively:
+`monster value <= last monster value`.
+
+A monster outside that limit can still be defeated barehanded.
 
 ### Potions
 
-Hearts are potions with values from 2 to 10. Resolving a potion restores health
-by its value, up to the maximum of 20. Healing cannot push health above 20.
+Hearts are potions. Resolving a potion restores up to its value, without
+raising health above 20.
 
-You may benefit from only one potion per room. The first potion encountered and
-resolved in that room may heal you. Any additional potion resolved in the same
-room is discarded without restoring health. The potion limit resets when the
-room advances or after fleeing.
+Only the first potion resolved in a room provides healing. Additional potions
+resolved in the same room are discarded. The potion limit resets after the room
+advances or after fleeing.
 
 ### Winning and losing
 
-- **Win:** Clear the dungeon while alive. Your remaining health is your score.
-- **Lose:** If health reaches zero or less, the run ends. Your score is the
-  negative total value of monsters still left in the dungeon and room.
+- **Win:** Clear the dungeon while alive. Your remaining health is the score.
+- **Lose:** Run out of health. Your score is negative and equals the combined
+  value of the monsters still in the dungeon deck or current room.
 
 ## Roadmap
 
-The current release is a self-contained offline prototype. Potential future
-enhancements include:
-
-- Native desktop packaging
-- Additional dungeon themes and wallpapers
-- Optional ambient music
-- Expanded settings and accessibility options
+Potential future enhancements include native desktop packaging, additional
+dungeon themes and wallpapers, and optional ambient music.
