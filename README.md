@@ -22,16 +22,13 @@ using weapons and potions.
 
 ## Play
 
-Open [`index.html`](index.html) in a modern browser, then:
+Open [`index.html`](index.html) in a modern browser. No installation or setup
+is required.
 
-1. Choose a card in the room.
-2. Fight monsters barehanded or with an eligible weapon.
-3. Equip diamonds or use hearts to restore health.
-4. Resolve three cards to advance to the next room.
-5. Repeat until the dungeon is cleared or your health reaches zero.
-
-Use **Full screen** to fill the browser window. Open **Settings** to view the
-app version, or start again after a run ends.
+- **Full screen** expands the game to fill the browser window.
+- **Settings** shows the app version.
+- **Begin another run** starts a new game after a run ends.
+- The game runs entirely in the browser with no account or server.
 
 ## Rules
 
